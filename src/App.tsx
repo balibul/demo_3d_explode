@@ -1,13 +1,13 @@
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Group } from "three";
+import { Group, PointLight } from "three";
 import { useRef, Suspense, useState, useEffect, type JSX } from "react";
-import { useGLTF, OrbitControls, Environment, Billboard, Text } from "@react-three/drei";
+import { useGLTF, OrbitControls, Billboard, Text } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 
 
 
 const Model = (): JSX.Element => {
-  const { scene } = useGLTF("/GreasePump.glb") as { scene: Group };
+  const { scene } = useGLTF("/Accu.glb") as { scene: Group };
   const groupRef = useRef<Group>(null!);
 
   useFrame(() => {
@@ -21,7 +21,7 @@ const Model = (): JSX.Element => {
       <primitive
         object={scene}
         scale={5}
-        position={[0, -1, 0]}
+        position={[0, 0, 0]}
       />
     </group>
   );
@@ -61,8 +61,19 @@ const Controls = () => {
   );
 };
 
+const CameraLight = () => {
+  const lightRef = useRef<PointLight>(null!);
+  useFrame((state) => {
+    if (lightRef.current) {
+      lightRef.current.position.copy(state.camera.position);
+    }
+  });
+
+  return <pointLight ref={lightRef} intensity={5} distance={100} decay={1} />;
+};
+
 // preload di luar component
-useGLTF.preload("/GreasePump.glb");
+useGLTF.preload("/Acci.glb");
 
 export default function App(): JSX.Element {
   return (
@@ -72,11 +83,8 @@ export default function App(): JSX.Element {
         style={{ width: "100%", height: "100%" }}
       >
         <ambientLight intensity={1} />
-        <directionalLight position={[0, 5, 0]} intensity={5} />
-
+        <CameraLight />
         <Controls />
-
-        <Environment preset="city" background blur={0} />
         <EffectComposer>
           <Bloom luminanceThreshold={1} mipmapBlur intensity={1} />
         </EffectComposer>
@@ -90,10 +98,10 @@ export default function App(): JSX.Element {
             lockZ={false}
           >
             <Text fontSize={0.3} color="white" anchorX="center" anchorY="middle">
-              Grease Pump
+              Accu
             </Text>
             <mesh position={[0, 0, -0.01]}>
-              <planeGeometry args={[2.5, 0.5]} />
+              <planeGeometry args={[1.5, 0.5]} />
               <meshBasicMaterial color="black" transparent opacity={0.5} />
             </mesh>
           </Billboard>
